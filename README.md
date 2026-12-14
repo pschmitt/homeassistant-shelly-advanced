@@ -40,3 +40,22 @@ The badge does not imply a public catalog listing.
 | Topic | Description |
 |-------|-------------|
 | [Shelly roaming](docs/roaming.md) | Direct and extender probing, config-entry updates and options |
+
+## Nix
+
+The flake packages the integration for NixOS. Add it to
+`services.home-assistant.customComponents`:
+
+```nix
+{
+  inputs.shelly-advanced.url = "github:pschmitt/homeassistant-shelly-advanced";
+
+  # in a NixOS module
+  services.home-assistant.customComponents = [
+    inputs.shelly-advanced.packages.${pkgs.stdenv.hostPlatform.system}.shelly_advanced
+  ];
+}
+```
+
+Or apply `inputs.shelly-advanced.overlays.default` and use
+`pkgs.home-assistant-custom-components.shelly_advanced`.
