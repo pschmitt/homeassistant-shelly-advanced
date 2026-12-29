@@ -39,9 +39,11 @@ def _resolve_client_device(
         None,
     )
     if device is None and client_mac:
-        device = dev_reg.async_get_device(
-            connections={(dr.CONNECTION_NETWORK_MAC, dr.format_mac(client_mac))}
-        )
+        connections = {(dr.CONNECTION_NETWORK_MAC, dr.format_mac(client_mac))}
+        if hasattr(dev_reg, "async_get_devices"):  # HA 2026.12+
+            device = next(iter(dev_reg.async_get_devices(connections=connections)), None)
+        else:
+            device = dev_reg.async_get_device(connections=connections)
     if device is not None:
         return device.name_by_user or device.name, device, None
     return (
